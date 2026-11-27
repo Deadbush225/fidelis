@@ -140,10 +140,10 @@ void printSymbolTableRow(FILE* out, int line, int column, const char* type, cons
             int chunkLen = (transLen - transPos > TRANS_WIDTH) ? TRANS_WIDTH : (transLen - transPos);
             strncpy(transChunk, transitions + transPos, chunkLen);
             transPos += chunkLen;
-            fprintf(out, "%s\n", transChunk);
+            // fprintf(out, "%s\n", transChunk);
         } else {
-            fprintf(out, "\n");
         }
+        fprintf(out, "\n");
 
         isFirstLine = 0;
     }

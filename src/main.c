@@ -224,15 +224,14 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
     }
 
     // Write symbol table header
-    fprintf(output, "%-6s | %-6s | %-32s | %-50s | %-80s\n",
+    fprintf(output, "%-6s | %-6s | %-32s | %-50s |\n",
             "LINE", "COL",
             "           TOKEN TYPE",
-            "                    LEXEME",
-            "                            STATE TRANSITIONS");
+            "                    LEXEME");
     fprintf(output, "=======|========|"
                     "==================================|"
                     "====================================================|"
-                    "=================================================================================\n");
+                    "\n");
 
     resetLexerPosition();
 
