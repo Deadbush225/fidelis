@@ -1,0 +1,30 @@
+// 10. STATE MACHINE, ENSURE, MATCH, LOOP, TRANSITION & QUIT
+int? pinInput = readInt();
+int? rawPin = null;
+
+state Idle {
+    int validPin = ensure pinInput else {
+        print("Invalid PIN");
+        quit;
+    }
+
+    int safeTemp = 20;
+    safeTemp = ensure rawPin else {
+        transition to Done;
+    }
+
+    match validPin {
+        1234 -> transition to Done;
+        _ -> {
+            print("Unknown PIN");
+            transition to Done;
+        }
+    }
+}
+
+state Done {
+    loop {
+        print("Finished");
+        quit;
+    }
+}

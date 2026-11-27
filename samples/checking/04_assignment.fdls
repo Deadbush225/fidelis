@@ -1,0 +1,12 @@
+// 4. ASSIGNMENT STATEMENTS (Literal, Variable, Expression, Compound, Indexed)
+int roomTemp = 22;
+int targetTemp = 24;
+int baseTemp = 18;
+bool lightsOn = true;
+[int] scores = [90, 85, 88];
+
+lightsOn = false;
+roomTemp = targetTemp;
+roomTemp = baseTemp + 5;
+roomTemp += 1;
+scores[0] = 95;

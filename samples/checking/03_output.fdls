@@ -1,0 +1,7 @@
+// 3. OUTPUT STATEMENTS (String, Variable, Concatenation, Custom Endline)
+int roomTemp = 22;
+
+print("--- FIDELIS SYNTAX CHECK ---");
+print(roomTemp);
+print("Current temp: " + roomTemp + "C");
+print("Enter PIN: ", "");

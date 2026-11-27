@@ -1,0 +1,3 @@
+// 2. INPUT STATEMENTS
+string? userName = readLine();
+int? pinInput = readInt();

@@ -1,0 +1,25 @@
+// 1. DECLARATION STATEMENTS (Primitives, Nullable, Arrays, Functions, States, React)
+int roomTemp = 22;
+int targetTemp = 24;
+int baseTemp = 18;
+float humidity = 55.5;
+char mode = 'A';
+bool lightsOn = true;
+string status = "OK";
+int? rawPin = null;
+
+[int] scores = [90, 85, 88];
+[int, 5] slots;
+[int, 5] ratings = [10, 20, 30];
+
+fn square(int n) : int {
+    return n * n;
+}
+
+fn formatStatus(bool active) : string {
+    return active ? "ACTIVE" : "INACTIVE";
+}
+
+react (roomTemp) {
+    print("Temperature changed to: " + roomTemp);
+}

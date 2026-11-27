@@ -1,0 +1,7 @@
+// 8. EXPRESSION STATEMENTS (Function Call & Pipeline)
+fn square(int n) : int {
+    return n * n;
+}
+
+square(4);
+"hello" |> print();

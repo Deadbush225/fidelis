@@ -207,7 +207,9 @@ bool parseProgram(Parser *parser) {
             return !parser->encounteredError;
         }
 
-        if (!parseStatement(parser)) {
+        bool isOk_parseStmt = parseStatement(parser);
+
+        if (!isOk_parseStmt) {
             const char *sync[] = {"SEMICOLON", "RBRACE", "EOF"};
             panicRecovery(parser, sync, 3, "top-level statement");
 
@@ -235,7 +237,7 @@ bool parseStatement(Parser *parser) {
     NODE("Statement");
 
     // Empty statement: just consume the single ';' and finish
-    if (OPT("SEMICOLON")) PASS();
+    // if (OPT("SEMICOLON")) PASS();
     // Distinguish between a variable declaration and an ensure statement
     if (isTypeStart(parser)) RETURN(parseDeclOrEnsureStmt(parser));
     if (checkToken(parser, "IDENTIFIER")) RETURN(parseIdentOrEnsureStmt(parser));

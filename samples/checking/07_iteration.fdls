@@ -1,0 +1,12 @@
+// 7. ITERATIVE STATEMENTS (For, Nested For)
+[int] scores = [90, 85, 88];
+
+for (int i = 0; i < scores.length; i += 1) {
+    print(scores[i]);
+}
+
+for (int x = 1; x <= 2; x += 1) {
+    for (int y = 1; y <= 2; y += 1) {
+        print(x + y);
+    }
+}

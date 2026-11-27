@@ -1,0 +1,21 @@
+// 6. CONDITION STATEMENTS (If, If-Else, If-Else If-Else, Ensure, Match)
+int roomTemp = 22;
+bool lightsOn = true;
+
+if (roomTemp > 30) {
+    print("Hot");
+}
+
+if (lightsOn) {
+    print("Lights ON");
+} else {
+    print("Lights OFF");
+}
+
+if (roomTemp > 30) {
+    print("Hot");
+} else if (roomTemp < 16) {
+    print("Cold");
+} else {
+    print("Normal");
+}

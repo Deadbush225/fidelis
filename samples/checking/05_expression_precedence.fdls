@@ -1,0 +1,7 @@
+// 5. EXPRESSION PRECEDENCE (Unary, Exponent, Mult, Add, Rel, Eq, Logic, Ternary, Postfix)
+bool lightsOn = true;
+int roomTemp = 24;
+[int] scores = [90, 85, 88];
+
+int calc = -2 ^ 3 + scores[0] * scores.length;
+string msg = !lightsOn && roomTemp == 24 || false ? "Reset" : "Keep";
