@@ -19,3 +19,14 @@ if (roomTemp > 30) {
 } else {
     print("Normal");
 }
+
+match roomTemp {
+    16 -> print("Temperature is at the minimum.");
+    22 -> {
+        print("Temperature matches the normal setting.");
+        print("Lights are " + (lightsOn ? "on" : "off"));
+    }
+    30 -> print("Temperature is at the maximum.");
+    _ -> print("Temperature does not match a preset.");
+}
+
