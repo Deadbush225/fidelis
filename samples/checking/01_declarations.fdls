@@ -23,3 +23,7 @@ fn formatStatus(bool active) : string {
 react (roomTemp) {
     print("Temperature changed to: " + roomTemp);
 }
+
+state LoopDone {
+    quit;
+}

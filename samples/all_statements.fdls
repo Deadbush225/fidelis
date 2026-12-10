@@ -1,4 +1,12 @@
 // 1. DECLARATION STATEMENTS (Primitives, Nullable, Arrays, Functions, States, React)
+
+// 1. Primitive
+// 2. Array (Inferred)
+// 3. Array (Fixed Size)
+// 4. Function
+// 5. React
+// 6. State
+
 int roomTemp = 22;
 int targetTemp = 24;
 int baseTemp = 18;
@@ -22,6 +30,10 @@ fn formatStatus(bool active) : string {
 
 react (roomTemp) {
     print("Temperature changed to: " + roomTemp);
+}
+
+state LoopDone {
+    quit;
 }
 
 // 2. INPUT STATEMENTS
@@ -65,11 +77,6 @@ if (roomTemp > 30) {
 }
 
 match roomTemp {
-    16 -> print("Temperature is at the minimum.");
-    22 -> {
-        print("Temperature matches the normal setting.");
-        print("Lights are " + (lightsOn ? "on" : "off"));
-    }
     30 -> print("Temperature is at the maximum.");
     _ -> print("Temperature does not match a preset.");
 }
@@ -90,6 +97,37 @@ for (int x = 1; x <= 2; x += 1) {
 int simpleLoopIteration = 1;
 int outerLoopIteration = 1;
 int innerLoopIteration = 1;
+
+// Loop demonstration states follow Idle to preserve the original entry state.
+state LoopExample {
+    loop {
+        if (simpleLoopIteration <= 3) {
+            print("Simple loop iteration " + simpleLoopIteration);
+            simpleLoopIteration += 1;
+        } else {
+            transition to NestedLoopExample;
+        }
+    }
+}
+
+state NestedLoopExample {
+    loop {
+        if (outerLoopIteration <= 2) {
+            loop {
+                if (innerLoopIteration <= 2) {
+                    print("Nested loop: " + outerLoopIteration + ", " + innerLoopIteration);
+                    innerLoopIteration += 1;
+                } else {
+                    innerLoopIteration = 1;
+                    outerLoopIteration += 1;
+                    transition to NestedLoopExample;
+                }
+            }
+        } else {
+            transition to LoopDone;
+        }
+    }
+}
 
 // 8. EXPRESSION STATEMENTS (Function Call & Pipeline)
 square(4);
@@ -126,37 +164,3 @@ state Done {
     }
 }
 
-// Loop demonstration states follow Idle to preserve the original entry state.
-state LoopExample {
-    loop {
-        if (simpleLoopIteration <= 3) {
-            print("Simple loop iteration " + simpleLoopIteration);
-            simpleLoopIteration += 1;
-        } else {
-            transition to NestedLoopExample;
-        }
-    }
-}
-
-state NestedLoopExample {
-    loop {
-        if (outerLoopIteration <= 2) {
-            loop {
-                if (innerLoopIteration <= 2) {
-                    print("Nested loop: " + outerLoopIteration + ", " + innerLoopIteration);
-                    innerLoopIteration += 1;
-                } else {
-                    innerLoopIteration = 1;
-                    outerLoopIteration += 1;
-                    transition to NestedLoopExample;
-                }
-            }
-        } else {
-            transition to LoopDone;
-        }
-    }
-}
-
-state LoopDone {
-    quit;
-}

@@ -1,0 +1,7 @@
+// Infinite Blocking Loop
+loop {
+  print("Select an action:");
+  string choice = readLine();
+  // State transition breaks the loop
+  // transition to TempControl;
+}

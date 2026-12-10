@@ -26,6 +26,7 @@ static void analyzeBlock(SemanticAnalyzer *sa, const ParseNode *blockNode,
 static SemType analyzeExpression(SemanticAnalyzer *sa, const ParseNode *exprNode);
 static bool nodeAlwaysExits(const ParseNode *node);
 static bool nodeAlwaysReturns(const ParseNode *node);
+static bool nodeContainsLoopExit(const ParseNode *node);
 
 // ============================================================================
 // TYPE CONSTRUCTORS & COMPARISON HELPERS
@@ -1036,6 +1037,25 @@ static SemType analyzeExpression(SemanticAnalyzer *sa, const ParseNode *node) {
 // ============================================================================
 // CONTROL-FLOW EXIT & RETURN-PATH CHECKERS
 // ============================================================================
+static bool nodeContainsLoopExit(const ParseNode *node) {
+    if (node == NULL) return false;
+
+    if (isLabel(node, "TransitionStmt") || isLabel(node, "ReturnStmt") ||
+        isLabel(node, "QUIT")) {
+        return true;
+    }
+
+    if (isLabel(node, "FnDecl") || isLabel(node, "StateDecl") ||
+        isLabel(node, "ReactDecl")) {
+        return false;
+    }
+
+    for (size_t i = 0; i < node->childCount; i++) {
+        if (nodeContainsLoopExit(node->children[i])) return true;
+    }
+    return false;
+}
+
 static bool nodeAlwaysExits(const ParseNode *node) {
     if (node == NULL) return false;
 
@@ -1441,6 +1461,10 @@ static void analyzeIfStmt(SemanticAnalyzer *sa, const ParseNode *node) {
 
 static void analyzeLoopStmt(SemanticAnalyzer *sa, const ParseNode *node) {
     const ParseNode *body = findChild(node, "Block", 0);
+    if (!nodeContainsLoopExit(body)) {
+        semWarning(sa, node,
+                   "Unbounded 'loop' block must contain at least one 'transition', 'return', or 'quit'");
+    }
     sa->loopDepth++;
     analyzeBlock(sa, body, "loop", true);
     sa->loopDepth--;
