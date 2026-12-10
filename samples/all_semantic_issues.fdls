@@ -1,0 +1,284 @@
+// ============================================================================
+// FIDELIS SEMANTIC ANALYZER — COMPLETE ERROR & WARNING SUITE
+// Passes Phase 1 (Lexer) & Phase 2 (Syntax) cleanly; triggers all Phase 3
+// semantic warnings and errors in semantic.c.
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. TOP-LEVEL DECLARATIONS & REDECLARATIONS
+// ----------------------------------------------------------------------------
+state Idle {
+    quit;
+}
+
+// Error: Redeclaration of state 'Idle' in global scope
+state Idle {
+    quit;
+}
+
+fn add(int a, int b) : int {
+    return a + b;
+}
+
+// Error: Redeclaration of function 'add' in global scope
+fn add(int x) : int {
+    return x;
+}
+
+// Error: Function does not return a value on all code paths + transition/return errors
+fn badFunctions(bool flag) : int {
+    // Error: 'transition' cannot be used inside a function
+    transition to Idle;
+
+    if (flag) {
+        // Error: Return type mismatch (expected 'int', got 'string')
+        return "wrongReturnType";
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 2. REACTIVE WATCHERS (react)
+// ----------------------------------------------------------------------------
+// Error: 'react' watches undeclared variable
+react (missingWatchVar) {
+    print("unreachable");
+}
+
+// Error: 'react' can only watch a variable, not a function
+react (add) {
+    print("unreachable");
+}
+
+// ----------------------------------------------------------------------------
+// 3. VARIABLE & ARRAY DECLARATIONS
+// ----------------------------------------------------------------------------
+// Error: Variable requires an initializer (only fixed-size arrays may be empty)
+int uninitVar;
+
+// Error: Fixed-size array length must be a positive integer
+[int, 0] badSizeArr;
+
+// Error: Array literal exceeds fixed capacity 2
+[int, 2] overCap = [1, 2, 3];
+
+int dupVar = 10;
+// Error: Redeclaration of 'dupVar' in global scope
+int dupVar = 20;
+
+// Error: Cannot initialize 'int' with 'string'
+int wrongInit = "not an int";
+
+// ----------------------------------------------------------------------------
+// 4. ENSURE STATEMENTS (WARNINGS & ERRORS)
+// ----------------------------------------------------------------------------
+int? optNum = 5;
+string? optStr = "hello";
+int nonNullVal = 10;
+
+// Warning: Variable in 'ensure' is declared nullable
+int? badEnsureDecl = ensure optNum else {
+    quit;
+}
+
+int? existingNullable = null;
+// Warning: Existing variable in 'ensure' is nullable
+existingNullable = ensure optNum else {
+    quit;
+}
+
+// Error: Undeclared variable in 'ensure'
+undeclaredEnsure = ensure optNum else {
+    quit;
+}
+
+// Error: Target in 'ensure' is not a variable
+add = ensure optNum else {
+    quit;
+}
+
+// Warning: Expression in 'ensure' is already non-nullable (redundant)
+int redundantEnsure = ensure nonNullVal else {
+    quit;
+}
+
+// Error: 'ensure' unwrapped type ('string') does not match variable type ('int')
+int mismatchEnsure = ensure optStr else {
+    quit;
+}
+
+// Error: 'else' block of 'ensure' must exit (transition, return, or quit)
+int noExitEnsure = ensure optNum else {
+    print("missing exit");
+}
+
+// ----------------------------------------------------------------------------
+// 5. FUNCTION CALLS, BUILT-INS & PIPELINES
+// ----------------------------------------------------------------------------
+// Error: Call to undeclared function
+undeclaredFunc();
+
+int notAFn = 5;
+// Error: 'notAFn' is not a function and cannot be called
+notAFn();
+
+// Error: Function 'add' expects 2 arguments, got 1
+add(1);
+
+// Error: Argument 1 of 'add' expects 'int', got 'string'
+add("wrong", 2);
+
+// Error: Too many arguments in call to 'add' (max 32) + arity mismatch
+add(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33);
+
+// Error: Cannot pass nullable value to length()
+int l1 = length(optStr);
+
+// Error: length() expects an array or string, got 'int'
+int l2 = length(123);
+
+// Error: print() expects 1 or 2 arguments, got 3 (via pipeline)
+1 |> print(2, 3);
+
+// ----------------------------------------------------------------------------
+// 6. EXPRESSIONS, OPERATORS, ARRAYS & PROPERTIES
+// ----------------------------------------------------------------------------
+// Error: Use of undeclared identifier
+int undefUse = unknownVar;
+
+// Error: State cannot be used as a value in an expression
+int stateUse = Idle;
+
+// Error: Function must be called with '()'
+int fnUse = add;
+
+// Error: Logical operator requires 'bool' operands
+bool logErr = 1 && true;
+
+// Error: Cannot compare incompatible types with '=='
+bool eqErr = 1 == "one";
+
+// Error: Relational operator requires non-nullable numeric or char operands
+bool relErr = "a" < "b";
+
+// Error: Cannot concatenate nullable value with '+'
+string concatNullErr = "hi " + optStr;
+
+// Error: Operator '+' cannot be applied to 'int' and 'bool'
+int plusErr = 1 + true;
+
+// Error: Arithmetic operator '-' requires numeric operands
+int subErr = 5 - true;
+
+// Error: Operator '%' requires 'int' operands
+int modErr = 5.5 % 2;
+
+// Error: Unary '!' requires a 'bool' operand
+bool notErr = !123;
+
+// Error: Unary '-' requires a numeric operand
+int negErr = -"abc";
+
+// Error: Ternary condition must evaluate to 'bool'
+int ternCondErr = 1 ? 10 : 20;
+
+// Error: Ternary branches have incompatible types
+int ternBranchErr = true ? 10 : "twenty";
+
+// Error: Array literal elements must have compatible types
+[int] mixedArr = [1, "two"];
+
+[int] validArr = [10, 20];
+[int]? nullArr = null;
+int scalar = 10;
+
+// Error: Array index must be 'int'
+int idxTypeErr = validArr["zero"];
+
+// Error: Cannot index nullable array
+int idxNullErr = nullArr[0];
+
+// Error: Cannot index non-array type
+int idxScalarErr = scalar[0];
+
+// Error: Cannot access property '.length' on nullable type
+int propNullErr = optStr.length;
+
+// Error: Property '.length' is only valid on arrays and strings
+int propScalarErr = scalar.length;
+
+// Error: Unknown property '.size'
+int propUnknownErr = validArr.size;
+
+// ----------------------------------------------------------------------------
+// 7. ASSIGNMENTS & COMPOUND OPERATORS
+// ----------------------------------------------------------------------------
+// Error: Assignment to undeclared variable
+ghostVar = 10;
+
+// Error: 'add' is not a variable and cannot be assigned to
+add = 10;
+
+// Error: Array index in assignment must be 'int'
+validArr[true] = 5;
+
+// Error: Cannot index nullable array in assignment
+nullArr[0] = 5;
+
+// Error: Cannot index non-array variable in assignment
+scalar[0] = 5;
+
+// Error: Cannot assign 'string' to 'int'
+scalar = "wrong";
+
+// Error: Operator '+=' cannot combine 'int' with 'string'
+scalar += "wrong";
+
+float flt = 1.5;
+// Error: Operator '%=' requires 'int' operands
+flt %= 2;
+
+string strVal = "hi";
+// Error: Compound operator '-=' cannot be applied to 'string' and 'int'
+strVal -= 1;
+
+// ----------------------------------------------------------------------------
+// 8. CONTROL FLOW, LOOPS, MATCH & BUILT-IN STATEMENTS
+// ----------------------------------------------------------------------------
+// Error: 'if' condition must evaluate to 'bool'
+if (42) {
+    print("bad if");
+}
+
+// Warning: Unbounded 'loop' block without 'transition', 'return', or 'quit'
+loop {
+    print("Select an action:");
+    string inp = readLine();
+}
+
+// Error: Cannot initialize loop variable 'i' of type 'int' with 'string'
+for (int i = "start"; i < 10; i += 1) {
+    print(i);
+}
+
+// Error: 'for' loop condition must evaluate to 'bool'
+for (int j = 0; j + 1; j += 1) {
+    print(j);
+}
+
+match (scalar) {
+    // Error: Match case pattern type ('string') does not match subject ('int')
+    "wrong" -> print("bad");
+    _ -> print("default");
+    // Warning: Unreachable match case after wildcard '_'
+    1 -> print("unreachable");
+}
+
+// Error: Transition target is not a declared state
+transition to NonExistentState;
+
+// Error: sleep() expects an 'int' duration in milliseconds
+sleep("1000");
+
+// Error: 'return' statement is only allowed inside a function declaration
+return 0;
