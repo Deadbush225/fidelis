@@ -213,9 +213,10 @@ bool parseProgram(Parser *parser) {
             const char *sync[] = {"SEMICOLON", "RBRACE", "EOF"};
             panicRecovery(parser, sync, 3, "top-level statement");
 
-            // Guarantee forward progress if recovery stopped on a top-level ';' or stray '}'
             if (CHECK_ANY("SEMICOLON", "RBRACE")) {
+                parser->suppressTree = true;
                 advanceToken(parser);
+                parser->suppressTree = false;
             }
         }
     }
@@ -407,9 +408,14 @@ bool parseBlock(Parser *parser) {
     // Parse statements inside the block
     while (parser->hasMoreTokens && !checkToken(parser, "RBRACE") && !checkToken(parser, "EOF")) {
         if (!parseStatement(parser)) {
-            // Error recovery inside block
             const char *sync[] = {"SEMICOLON", "RBRACE", "EOF"};
             panicRecovery(parser, sync, 3, "block statement");
+
+            if (checkToken(parser, "SEMICOLON")) {
+                parser->suppressTree = true;
+                advanceToken(parser);
+                parser->suppressTree = false;
+            }
         }
     }
 

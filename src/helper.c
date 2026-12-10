@@ -99,7 +99,6 @@ void printSymbolTableRow(FILE* out, int line, int column, const char* type, cons
     const int TRANS_WIDTH = 80; // Wraps transitions so they don't stretch infinitely
 
     int lexLen = (lexeme != NULL) ? (int)strlen(lexeme) : 0;
-    int transLen = (transitions != NULL) ? (int)strlen(transitions) : 0;
     int lexPos = 0, transPos = 0;
     int isFirstLine = 1;
 
@@ -108,7 +107,7 @@ void printSymbolTableRow(FILE* out, int line, int column, const char* type, cons
     const char *color = (isError && out == stdout) ? "\e[0;31m" : "";
     const char *reset = (out == stdout) ? "\e[0m" : "";
 
-    while (lexPos < lexLen || transPos < transLen || isFirstLine) {
+    while (lexPos < lexLen || isFirstLine) {
         // --- COLUMNS 1 & 2: LINE & COLUMN ---
         if (isFirstLine) {
             fprintf(out, "%s%-*d%s | %s%-*d%s | ",
@@ -132,18 +131,7 @@ void printSymbolTableRow(FILE* out, int line, int column, const char* type, cons
             strncpy(lexChunk, lexeme + lexPos, chunkLen);
             lexPos += chunkLen;
         }
-        fprintf(out, "%s%-*s%s | ", color, LEX_WIDTH, lexChunk, reset);
-
-        // --- COLUMN 5: STATE TRANSITIONS ---
-        char transChunk[256] = {0};
-        if (transPos < transLen) {
-            int chunkLen = (transLen - transPos > TRANS_WIDTH) ? TRANS_WIDTH : (transLen - transPos);
-            strncpy(transChunk, transitions + transPos, chunkLen);
-            transPos += chunkLen;
-            // fprintf(out, "%s\n", transChunk);
-        } else {
-        }
-        fprintf(out, "\n");
+        fprintf(out, "%s%-*s%s |\n", color, LEX_WIDTH, lexChunk, reset);
 
         isFirstLine = 0;
     }

@@ -582,8 +582,9 @@ void printSourceSnippet(FILE *dest, const char *sourceFilePath,
         lineBuf[--len] = '\0';
     }
 
-    fprintf(dest, "|  %4d | %s\n", targetLine, lineBuf);
-    fprintf(dest, "|       | ");
+    const char *indent = useColor ? "" : "  ";
+    fprintf(dest, "%s|  %4d | %s\n", indent, targetLine, lineBuf);
+    fprintf(dest, "%s|       | ", indent);
 
     int col = (targetCol > 0) ? targetCol : 1;
     for (int i = 0; i < col - 1 && (size_t)i < len; i++) {
@@ -644,7 +645,7 @@ static void printErrorBoxAt(FILE *dest, Parser *parser, const char *message,
     fprintf(dest, "%s|  %sProblem:%s   %s\n", indent, yellow, reset, message);
     fprintf(dest, "%s|\n", indent);
     printSourceSnippet(dest, parser->sourceFilePath, srcLine, srcCol, underlineLexeme, useColor);
-    fprintf(dest, "%s|==============================================================|\n\n", indent);
+    fprintf(dest, "%s|==============================================================|\n", indent);
 }
 
 void reportError(Parser *parser, const char *message) {
@@ -732,81 +733,36 @@ void panicRecovery(Parser *parser, const char *syncTokens[], int syncCount, cons
         return;
     }
 
-    fprintf(stderr, "\n  \e[1;33m!! PANIC MODE ERROR RECOVERY\e[0m\n");
+    fprintf(stderr, "  \e[1;33m!! PANIC MODE ERROR RECOVERY\e[0m\n");
     fprintf(stderr, "  Context: %s\n", context);
     fprintf(stderr, "  Skipping tokens until a synchronization point is found...\n");
 
-    fprintf(parser->output, "\n  --- PANIC MODE RECOVERY [%s] ---\n", context);
-    fprintf(parser->output, "  Skipping tokens until synchronization point...\n");
-
-    int userChoice = parser->defaultRecoveryChoice;
-
-    if (userChoice != 0) {
-        fprintf(stderr, "  \e[1;36mUsing default recovery option: [%c]\e[0m\n", userChoice);
-    } else {
-        // Prompt the user for recovery action
-        fprintf(stderr, "\n  \e[1;36mRecovery Options:\e[0m\n");
-        fprintf(stderr, "  [C] Continue - Skip to next sync token and continue parsing\n");
-        fprintf(stderr, "  [S] Skip statement - Discard current statement and continue\n");
-        fprintf(stderr, "  [A] Abort - Stop parsing entirely\n");
-        fprintf(stderr, "  Uppercase choice sets the default; lowercase choice applies once\n");
-        fprintf(stderr, "  \e[1;36mChoose [C/S/A]:\e[0m ");
-
-        userChoice = fgetc(stdin);
-        // Consume the rest of the line
-        int ch;
-        while ((ch = fgetc(stdin)) != '\n' && ch != EOF);
-
-        if (isupper((unsigned char)userChoice)) {
-            if (userChoice == 'C' || userChoice == 'S' || userChoice == 'A') {
-                parser->defaultRecoveryChoice = (char)userChoice;
-                fprintf(stderr, "  \e[1;32m%c saved as the default recovery option.\e[0m\n", userChoice);
-            }
-        }
+    if (parser->output != NULL) {
+        fprintf(parser->output, "  --- PANIC MODE RECOVERY [%s] ---\n", context);
+        fprintf(parser->output, "  Skipping tokens until synchronization point...\n");
     }
 
-    if (userChoice == 'A' || userChoice == 'a') {
-        fprintf(stderr, "  \e[1;31mParsing aborted by user.\e[0m\n");
-        fprintf(parser->output, "  Parsing aborted by user during recovery.\n");
-        parser->hasMoreTokens = false;
-        parser->suppressTree = false;
-        return;
-    } else if (userChoice == 'S' || userChoice == 's') {
-        // Skip until we find a semicolon or a block delimiter
-        const char *stmtSync[] = {"SEMICOLON", "RBRACE", "EOF"};
-        while (parser->hasMoreTokens) {
-            if (checkTokenAny(parser, stmtSync, 3)) {
-                if (checkToken(parser, "SEMICOLON")) {
-                    advanceToken(parser); // consume the semicolon
-                }
-                break;
-            }
-            advanceToken(parser);
-        }
-        fprintf(stderr, "  \e[1;33mStatement skipped.\e[0m\n");
-        fprintf(parser->output, "  Statement skipped by user.\n");
-        parser->suppressTree = false;
-        return;
-    }
-
-    // Default (C): Skip until a sync token is found
     int tokensSkipped = 0;
     while (parser->hasMoreTokens) {
         if (checkTokenAny(parser, syncTokens, syncCount)) {
             break;
         }
-        fprintf(parser->output, "    Skipping: %s (\"%s\")\n",
-                parser->currentToken.type, parser->currentToken.lexeme);
+        if (parser->output != NULL) {
+            fprintf(parser->output, "    Skipping: %s (\"%s\")\n",
+                    parser->currentToken.type, parser->currentToken.lexeme);
+        }
         advanceToken(parser);
         tokensSkipped++;
     }
 
     if (tokensSkipped > 0) {
-        fprintf(stderr, "  \e[1;33mRecovery complete - %d token(s) skipped.\e[0m\n", tokensSkipped);
+        fprintf(stderr, "  \e[1;33mRecovery complete - %d token(s) skipped.\e[0m\n\n", tokensSkipped);
     } else {
-        fprintf(stderr, "  \e[1;33mRecovery complete - no tokens needed skipping.\e[0m\n");
+        fprintf(stderr, "  \e[1;33mRecovery complete - no tokens needed skipping.\e[0m\n\n");
     }
-    fprintf(parser->output, "  Recovery complete - %d token(s) skipped.\n", tokensSkipped);
+    if (parser->output != NULL) {
+        fprintf(parser->output, "  Recovery complete - %d token(s) skipped.\n\n", tokensSkipped);
+    }
     parser->suppressTree = false;
 }
 

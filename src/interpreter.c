@@ -450,7 +450,7 @@ static void runtimeError(Interpreter *ip, const ParseNode *node, const char *fmt
         fprintf(stderr, "|\n");
         printSourceSnippet(stderr, ip->sourceFilePath, line, col, lex, true);
     }
-    fprintf(stderr, "|==============================================================|\n\n");
+    fprintf(stderr, "|==============================================================|\n");
 }
 
 // ============================================================================

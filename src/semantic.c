@@ -304,8 +304,9 @@ static void printDiagBox(FILE *dest, SemanticAnalyzer *sa, const ParseNode *node
     const char *lex = (node != NULL) ? nodeLexeme(node) : "";
 
     fprintf(dest, "\n%s|==============================================================|\n", indent);
-    fprintf(dest, "%s|  %sSEMANTIC %s%s\n", indent, color, severity, reset);
+    fprintf(dest, "%s|  %sSEMANTIC %-51s%s|\n", indent, color, severity, reset);
     fprintf(dest, "%s|==============================================================|\n", indent);
+    
     if (line > 0) {
         fprintf(dest, "%s|  %sLocation:%s  %s:%d:%d (Line %d, Column %d)\n",
                 indent, yellow, reset, file, line, col, line, col);
@@ -317,7 +318,7 @@ static void printDiagBox(FILE *dest, SemanticAnalyzer *sa, const ParseNode *node
         fprintf(dest, "%s|\n", indent);
         printSourceSnippet(dest, sa->sourceFilePath, line, col, lex, useColor);
     }
-    fprintf(dest, "%s|==============================================================|\n\n", indent);
+    fprintf(dest, "%s|==============================================================|\n", indent);
 }
 
 static void semError(SemanticAnalyzer *sa, const ParseNode *node, const char *fmt, ...) {
@@ -1463,7 +1464,7 @@ static void analyzeLoopStmt(SemanticAnalyzer *sa, const ParseNode *node) {
     const ParseNode *body = findChild(node, "Block", 0);
     if (!nodeContainsLoopExit(body)) {
         semWarning(sa, node,
-                   "Unbounded 'loop' block must contain at least one 'transition', 'return', or 'quit'");
+                   "Unbounded 'loop' block must contain at least one 'transition', 'return', or 'quit'.");
     }
     sa->loopDepth++;
     analyzeBlock(sa, body, "loop", true);
@@ -1879,7 +1880,7 @@ static void writeSymbolTableReport(SemanticAnalyzer *sa) {
     fprintf(sa->output, "  SEMANTIC SYMBOL TABLE\n");
     fprintf(sa->output, "================================================================================\n");
     fprintf(sa->output, "%-22s | %-22s | %-10s | %-20s | %-8s\n",
-            "SCOPE", "NAME", "KIND", "TYPE", "LINE");
+            "SCOPE", "NAME", "CATEGORY", "TYPE", "LINE");
     fprintf(sa->output, "-----------------------|------------------------|------------|----------------------|---------\n");
 
     for (size_t s = 0; s < sa->scopeCount; s++) {

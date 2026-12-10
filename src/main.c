@@ -17,7 +17,7 @@
 // ============================================================================
 // FUNCTION PROTOTYPES
 // ============================================================================
-static int runLexer(const char *inputFileName, const char *symbolTableFilePath, const char *transitionTraceOutputPath);
+static int runLexer(const char *inputFileName, const char *symbolTableFilePath, bool checkMode);
 static int runParser(const char *inputFileName, const char *symbolTableFilePath, const char *parseOutputPath, ParseNode **outRoot, bool checkMode);
 // ============================================================================
 // MAIN - Entry point
@@ -45,9 +45,9 @@ int main(int argc, char *argv[]) {
     }
 
     if (!checkMode) {
-        printf(CLR_CYAN "===================== FIDELIS COMPILER ======================" CLR_RESET "\n");
+        printf(CLR_CYAN "====================== FIDELIS COMPILER =======================" CLR_RESET "\n");
         printf("  " CLR_DIM "Lexical, Syntax & Semantic Analysis + Interpreter" CLR_RESET "\n");
-        printf(CLR_CYAN "=============================================================" CLR_RESET "\n");
+        printf(CLR_CYAN "===============================================================" CLR_RESET "\n");
     }
 
     if (inputFileName == NULL) {
@@ -64,29 +64,20 @@ int main(int argc, char *argv[]) {
     }
 
     // Output paths: temp directory in --check mode, outputs/ in normal mode
-    char symbolTableFilePath[512];
-    char transitionTraceOutputPath[512];
-    char parseOutputPath[512];
-    char semanticOutputPath[512];
+    char symbolTableFilePath[512] = {0};
+    char parseOutputPath[512]     = {0};
+    char semanticOutputPath[512]  = {0};
 
-    const char *traceArg    = NULL;
     const char *parseArg    = NULL;
     const char *semanticArg = NULL;
 
     if (checkMode) {
         makeTempPath(symbolTableFilePath, sizeof(symbolTableFilePath), "symbol_table.txt");
-        // Keep transitionTraceOutputPath only if your runLexer() doesn't accept NULL yet:
-        makeTempPath(transitionTraceOutputPath, sizeof(transitionTraceOutputPath), "transition_trace.txt");
-        traceArg    = NULL;
-        parseArg    = NULL;
-        semanticArg = NULL;
     } else {
         MKDIR("outputs");
         snprintf(symbolTableFilePath, sizeof(symbolTableFilePath), "outputs/symbol_table.txt");
-        snprintf(transitionTraceOutputPath, sizeof(transitionTraceOutputPath), "outputs/transition_trace.txt");
         snprintf(parseOutputPath,     sizeof(parseOutputPath),     "outputs/parse_tree.txt");
         snprintf(semanticOutputPath,  sizeof(semanticOutputPath),  "outputs/semantic_report.txt");
-        traceArg    = transitionTraceOutputPath;
         parseArg    = parseOutputPath;
         semanticArg = semanticOutputPath;
     }
@@ -103,7 +94,7 @@ int main(int argc, char *argv[]) {
        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
     if (!checkMode) printPhaseHeader("PHASE 1: LEXICAL ANALYSIS");
 
-    lexResult = runLexer(inputFileName, symbolTableFilePath, traceArg);
+    lexResult = runLexer(inputFileName, symbolTableFilePath, checkMode);
     if (lexResult != 0) {
         goto summary;
     }
@@ -180,10 +171,8 @@ summary:
 
     if (checkMode) {
         remove(symbolTableFilePath);
-        remove(transitionTraceOutputPath);
         remove(parseOutputPath);
         remove(semanticOutputPath);
-        if (traceArg != NULL) remove(traceArg);
     }
 
     bool buildOk = (lexResult == 0 && parseResult == 0 && semanticResult == 0);
@@ -193,8 +182,10 @@ summary:
 // ============================================================================
 // runLexer - Phase 1: Tokenize the input .fdls file
 // ============================================================================
-static int runLexer(const char *inputFileName, const char *symbolTableFilePath, const char *transitionTraceOutputPath) {
-    printf("Processing File: %s\n\n", inputFileName);
+static int runLexer(const char *inputFileName, const char *symbolTableFilePath, bool checkMode) {
+    if (!checkMode) {
+        printf("  Processing file: %s\n\n", inputFileName);
+    }
 
     // Open the input file for reading
     FILE *inputFileHandle = fopen(inputFileName, "r");
@@ -211,18 +202,6 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
         return 1;
     }
 
-    // Open/Create the transition trace output file
-    FILE *transitionFile = NULL;
-    if (transitionTraceOutputPath != NULL) {
-        transitionFile = fopen(transitionTraceOutputPath, "w");
-        if (transitionFile == NULL) {
-            fprintf(stderr, "Error: Could not create transition trace file: %s\n", transitionTraceOutputPath);
-            fclose(inputFileHandle);
-            fclose(output);
-            return 1;
-        }
-    }
-
     // Write symbol table header
     fprintf(output, "%-6s | %-6s | %-32s | %-50s |\n",
             "LINE", "COL",
@@ -230,8 +209,7 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
             "                    LEXEME");
     fprintf(output, "=======|========|"
                     "==================================|"
-                    "====================================================|"
-                    "\n");
+                    "====================================================|\n");
 
     resetLexerPosition();
 
@@ -239,7 +217,7 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
     Token t;
     int tokenCount = 0;
     do {
-        t = getNextToken(inputFileHandle, transitionFile);
+        t = getNextToken(inputFileHandle, NULL);
         const char *tokenType = getTokenTypeName(t.type);
         char *lexeme = escapedLexeme(t.lexeme);
 
@@ -247,9 +225,6 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
             printf("Error allocating escaped lexeme\n");
             fclose(inputFileHandle);
             fclose(output);
-            if (transitionFile != NULL) {
-                fclose(transitionFile);
-            }
             return 1;
         }
 
@@ -263,9 +238,6 @@ static int runLexer(const char *inputFileName, const char *symbolTableFilePath, 
 
     fclose(inputFileHandle);
     fclose(output);
-    if (transitionFile != NULL) {
-        fclose(transitionFile);
-    }
     return 0;
 }
 
