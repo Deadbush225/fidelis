@@ -734,7 +734,7 @@ void panicRecovery(Parser *parser, const char *syncTokens[], int syncCount, cons
     }
 
     fprintf(stderr, "  \e[1;33m!! PANIC MODE ERROR RECOVERY\e[0m\n");
-    fprintf(stderr, "  Context: %s\n", context);
+    // fprintf(stderr, "  Context: %s\n", context);
     fprintf(stderr, "  Skipping tokens until a synchronization point is found...\n");
 
     if (parser->output != NULL) {

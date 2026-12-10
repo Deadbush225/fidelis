@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
 
     if (!checkMode) {
         printf(CLR_CYAN "====================== FIDELIS COMPILER =======================" CLR_RESET "\n");
-        printf("  " CLR_DIM "Lexical, Syntax & Semantic Analysis + Interpreter" CLR_RESET "\n");
+        printf("  " CLR_DIM "Lexical, Syntax & Semantic Analysis with an Interpreter" CLR_RESET "\n");
         printf(CLR_CYAN "===============================================================" CLR_RESET "\n");
     }
 
