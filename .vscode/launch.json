@@ -1,17 +1,38 @@
 {
-	"version": "0.2.0",
-	"configurations": [
-		{
-			"name": "Debug Fidelis",
-			"type": "cppdbg",
-			"request": "launch",
-			"program": "${workspaceFolder}/fidelis.exe",
-			"args": ["./samples/all_features.fdls"],
-			"stopAtEntry": true,
-			"cwd": "${workspaceFolder}",
-			"externalConsole": false,
-			"MIMode": "gdb",
-			"miDebuggerPath": "F:\\03_Toolchains\\w64devkit\\bin\\gdb.exe"
-		}
-	]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Fidelis",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/fidelis.exe",
+      "args": [
+        "./samples/all_features.fdls"
+      ],
+      "stopAtEntry": true,
+      "cwd": "${workspaceFolder}",
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "C:\\MinGW\\bin\\gdb.exe",
+    },
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": "c:/Users/lenovo/Desktop/fidelis/src",
+      "program": "c:/Users/lenovo/Desktop/fidelis/src/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
 }

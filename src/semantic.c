@@ -4,6 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// MODULE ROLE:
+// Phase 3 traverses the parse tree, checks types/scopes/control flow, and reports errors.
+// MAIN CONNECTION: main.c calls analyzeSemantics() after parsing succeeds.
+// DATA HANDOFF: semantic.c consumes ParseNode from syntax.c/parser_core.c.
+// NEXT MODULE: if no semantic errors exist, interpreter.c executes the same tree.
+
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━ Helpers ━━━━━━━━━━━━━━━━━━━━━━━━ */
 // Find the first child after a given token label (e.g., expression after "ASSIGNMENT")
 const ParseNode *childAfter(const ParseNode *node, const char *markerLabel) {
@@ -788,6 +794,7 @@ static SemType analyzeBinaryChain(SemanticAnalyzer *sa, const ParseNode *node) {
 }
 
 static SemType analyzeExpression(SemanticAnalyzer *sa, const ParseNode *node) {
+    // Dispatch a parse node to the correct expression validator and return its type.
     if (node == NULL) return makeErrorType();
 
     // ---- Literals ----
@@ -1936,6 +1943,7 @@ static void cleanupAnalyzer(SemanticAnalyzer *sa) {
 bool analyzeSemantics(const char *sourceFilePath,
                       const ParseNode *root,
                       const char *outputPath) {
+    // Initialize scopes/reporting, run Pass 1 declarations, then validate the tree.
     if (root == NULL) {
         fprintf(stderr, "Error: Invalid input provided to semantic analyzer.\n");
         return false;

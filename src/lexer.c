@@ -4,6 +4,12 @@
 #include <string.h>
 #include <stdlib.h>
 
+// MODULE ROLE:
+// Phase 1 scans source text and emits Token values plus DFA transition traces.
+// MAIN CONNECTION: main.c calls runLexer(), which calls getNextToken() here.
+// DATA HANDOFF: each token is written to symbol_table.txt by helper.c helpers.
+// NEXT MODULE: parser_core.c reads that symbol table and creates the parse tree.
+
 bool lexerLoggingEnabled = false;
 
 static int currentLine = 1;
@@ -11,12 +17,14 @@ static int currentCol = 1;
 static int prevLineCol = 1;
 
 void resetLexerPosition(void) {
+    // Reset source coordinates before a new lexical scan.
     currentLine = 1;
     currentCol = 1;
     prevLineCol = 1;
 }
 
 static int readChar(FILE *source) {
+    // Read one character while tracking line and column positions.
     int ch = fgetc(source);
     if (ch == '\n') {
         prevLineCol = currentCol;
@@ -447,6 +455,7 @@ static void appendTransition(Token *token, LexerState state) {
 // ============================================================================
 
 Token getNextToken(FILE *source, FILE *transition) {
+    // Scan from START, follow DFA states, and return one complete token.
     Token token;
     token.lexeme[0] = '\0';
     int lexemeIdx = 0;

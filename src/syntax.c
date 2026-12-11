@@ -4,6 +4,12 @@
 #include <ctype.h>
 #include <stdlib.h>
 
+// MODULE ROLE:
+// Phase 2 grammar implementation for Fidelis recursive-descent parsing.
+// MAIN CONNECTION: main.c -> runParser() -> parseSourceFile() -> syntax.c rules.
+// DATA HANDOFF: tokens come from parser_core.c; ParseNode rules build the syntax tree.
+// NEXT MODULE: the completed tree is passed to semantic.c, then interpreter.c.
+
 // ============================================================================
 //                                EBNF MACROS
 // ============================================================================
@@ -199,6 +205,7 @@ static bool expectClosing(Parser *parser, const char *closingTok,
 // Returns true if the entire program was parsed without errors.
 // ----------------------------------------------------------------------------
 bool parseProgram(Parser *parser) {
+    // Start the top-level grammar; each loop iteration parses one Program statement.
     if (parser == NULL) return false;
 
     // Parse statements until EOF
@@ -234,6 +241,7 @@ bool parseProgram(Parser *parser) {
 // ----------------------------------------------------------------------------
 static bool parseIdentOrEnsureStmt(Parser *parser); // Forward Declaration
 bool parseStatement(Parser *parser) {
+    // Choose and parse one statement after inspecting the current token.
     GUARD(parser);
     NODE("Statement");
 
@@ -945,6 +953,7 @@ bool parseReturnStmt(Parser *parser) {
 // PipelineExpr   = TernaryExpr, { "|>", PipelineTarget } ;
 // --------------------------------------------------------------------------
 bool parseExpression(Parser *parser) {
+    // Enter expression parsing at the lowest-precedence pipeline/ternary levels.
     return parsePipelineExpr(parser);
 }
 
@@ -1148,6 +1157,7 @@ static bool matchLiteral(Parser *parser) {
 //             | ( "readLine" | "readInt" ), "(", [ ArgList ], ")"
 //             | Identifier, [ "(", [ ArgList ], ")" | "[", Expression, "]" | ".", Identifier ] ;
 bool parsePrimaryExpr(Parser *parser) {
+    // Parse the smallest expression unit: literal, identifier, call, or parenthesized expression.
     GUARD(parser);
     if (matchLiteral(parser)) PASS();
 

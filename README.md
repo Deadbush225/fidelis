@@ -16,6 +16,8 @@ analysis, and—unless run in check mode—interpretation.
 The semantic analyzer consumes the parse tree; it does not execute the program.
 See [docs/semantic-design.md](docs/semantic-design.md) for its API, type and
 scope rules, diagnostics, and report details.
+See [docs/source-execution-trace.md](docs/source-execution-trace.md) for a
+sample end-to-end run and source-flow diagrams.
 
 ## Requirements
 

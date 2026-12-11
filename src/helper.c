@@ -2,6 +2,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
+
+// MODULE ROLE:
+// Shared formatting and terminal/report utilities used across all compiler phases.
+// MAIN CONNECTION: lexer.c uses table escaping/printing; main.c uses headers/status badges.
+// PORTABILITY: makeTempPath selects Windows or POSIX process/temp APIs.
+
 /*
 escapedLexeme - Handles how the lexeme will be printed. If the loop encounters a
 special character, it will print the corresponding special character (e.g \n is
@@ -12,6 +18,7 @@ Parameters
     const char* lexeme - A pointer to the lexeme.
 */
 char* escapedLexeme(const char* lexeme) {
+    // Escape control characters so report text cannot disturb the table layout.
     if (lexeme == NULL) {
         return NULL;
     }
@@ -92,6 +99,7 @@ char* escapeCharacter(char c) {
 
 // Auto-wrapping table printer
 void printSymbolTableRow(FILE* out, int line, int column, const char* type, const char* lexeme, const char* transitions) {
+    // Print one token as table columns, wrapping the lexeme across multiple rows.
     const int LINE_WIDTH  = 6;
     const int COL_WIDTH   = 6;
     const int TYPE_WIDTH  = 32;
@@ -148,6 +156,7 @@ void printSymbolTableRow(FILE* out, int line, int column, const char* type, cons
 #endif
 
 void makeTempPath(char *buf, size_t bufSize, const char *suffix) {
+    // Build a process-specific temporary file path for check-only mode.
     const char *dir = getenv("TEMP");
     if (dir == NULL || dir[0] == '\0') dir = getenv("TMP");
     if (dir == NULL || dir[0] == '\0') dir = "/tmp";
@@ -162,6 +171,7 @@ void makeTempPath(char *buf, size_t bufSize, const char *suffix) {
 }
 
 void printPhaseHeader(const char *title) {
+    // Display a consistent colored section heading for normal build output.
     printf("\n" CLR_CYAN "===============================================================" CLR_RESET "\n");
     printf("  " CLR_BOLD "%s" CLR_RESET "\n", title);
     printf(CLR_CYAN "===============================================================" CLR_RESET "\n\n");
@@ -169,6 +179,7 @@ void printPhaseHeader(const char *title) {
 
 // Formats a phase status code: 0 = PASS, -1 = SKIP, anything else = FAIL
 const char *phaseBadge(int code) {
+    // Convert numeric pass/skip/fail states into a colored display badge.
     if (code == 0)  return CLR_GREEN  "[PASS]" CLR_RESET;
     if (code == -1) return CLR_YELLOW "[SKIP]" CLR_RESET;
     return CLR_RED "[FAIL]" CLR_RESET;

@@ -12,6 +12,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// MODULE ROLE:
+// Phase 4 executes a semantically valid parse tree.
+// MAIN CONNECTION: main.c calls executeProgram() only after lexer, parser, and semantics pass.
+// DATA HANDOFF: ParseNode comes from syntax.c; runtime values are stored in Interpreter/Env.
+// SHARED HELPERS: findChild/nodeLexeme are declared in semantic.h for tree navigation.
+
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -22,6 +28,7 @@
 // FORWARD DECLARATIONS
 // ============================================================================
 static void execStatement(Interpreter *ip, const ParseNode *node);
+// Execution dispatch and expression evaluation are forward-declared above.
 static void execBlock(Interpreter *ip, const ParseNode *blockNode, bool createScope);
 static Value evalExpression(Interpreter *ip, const ParseNode *node);
 static Value makeArray(size_t initialCap);
@@ -1660,6 +1667,7 @@ static void execStatement(Interpreter *ip, const ParseNode *node) {
 // PASS 1: REGISTER TOP-LEVEL FUNCTIONS, STATES & REACTIVE WATCHERS
 // ============================================================================
 static void registerDeclarations(Interpreter *ip, const ParseNode *root) {
+    // Pre-register functions/states/react watchers so later code can reference them.
     for (size_t i = 0; i < root->childCount; i++) {
         const ParseNode *stmt = root->children[i];
         if (!isLabel(stmt, "Statement")) continue;
@@ -1701,6 +1709,7 @@ static void cleanupInterpreter(Interpreter *ip) {
 }
 
 bool executeProgram(const char *sourceFilePath, const ParseNode *root) {
+    // Create runtime environment/state registries, hoist declarations, then execute statements.
     if (root == NULL) {
         fprintf(stderr, "Error: Cannot interpret an empty parse tree.\n");
         return false;

@@ -4,7 +4,14 @@
 #include <ctype.h>
 #include <stdlib.h>
 
+// MODULE ROLE:
+// Shared parser infrastructure reads lexer output and maintains recursive-parser state.
+// MAIN CONNECTION: syntax.c implements grammar rules and calls parser_core.c helpers.
+// DATA HANDOFF: parsed nodes are stored in ParseNode, defined by include/syntax.h.
+// NEXT MODULE: semantic.c validates the tree, and interpreter.c executes it.
+
 static ParseNode *createNode(const char *label) {
+    // Allocate one labeled parse-tree node and initialize its fields.
     ParseNode *node = (ParseNode *)calloc(1, sizeof(ParseNode));
     if (node == NULL) return NULL;
     if (label != NULL) {
@@ -15,6 +22,7 @@ static ParseNode *createNode(const char *label) {
 }
 
 ParseNode *addChildNode(ParseNode *parent, const char *label) {
+    // Grow the parent's child array if needed, then append and return a child.
     if (parent == NULL) return NULL;
 
     if (parent->childCount == parent->childCapacity) {
@@ -102,6 +110,7 @@ void printParseTree(FILE *out, const ParseNode *root) {
 }
 
 void freeParseTree(ParseNode *node) {
+    // Release every descendant recursively, then release the node itself.
     if (node == NULL) return;
     for (size_t i = 0; i < node->childCount; i++) {
         freeParseTree(node->children[i]);
