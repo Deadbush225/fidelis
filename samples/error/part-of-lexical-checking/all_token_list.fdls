@@ -43,3 +43,6 @@ is do to
 // Delimiters & Grouping
 ; , :
 ( ) { } [ ]
+
+// Token Errors
+@ # ~
