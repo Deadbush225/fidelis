@@ -1,0 +1,17 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Debug Fidelis",
+			"type": "cppdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/fidelis.exe",
+			"args": ["./samples/all_features.fdls"],
+			"stopAtEntry": true,
+			"cwd": "${workspaceFolder}",
+			"externalConsole": false,
+			"MIMode": "gdb",
+			"miDebuggerPath": "F:\\03_Toolchains\\w64devkit\\bin\\gdb.exe"
+		}
+	]
+}
