@@ -308,10 +308,11 @@ Build with the Windows helper script, then pass a `.fdls` source file:
 ```
 
 The demo requires an input-file argument. It writes the token table, including
-each token's state path, to `outputs/symbol_table.txt`. It creates
-`outputs/transition_trace.txt`, but detailed scanner messages are written only
-when `lexerLoggingEnabled` is set to `true`; it is `false` by default, so the
-normal CLI run does not populate that trace with scanning messages. The sample
-files demonstrate tokenization and selected lexical errors. For example,
-unsupported characters produce `TOKEN_ERR_UNRECOGNIZED`; malformed
-identifier-like text demonstrates token boundaries, not parser validation.
+each token's state path, to `outputs/symbol_table.txt`. The current CLI does
+not create `outputs/transition_trace.txt` and passes a null transition-log
+stream to the lexer. Detailed scanner messages are disabled by default; when
+`lexerLoggingEnabled` is enabled, they are written to standard output and to a
+transition-log stream only if the caller supplies one. The sample files
+demonstrate tokenization and selected lexical errors. For example, unsupported
+characters produce `TOKEN_ERR_UNRECOGNIZED`; malformed identifier-like text
+demonstrates token boundaries, not parser validation.

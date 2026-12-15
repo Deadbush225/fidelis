@@ -181,7 +181,8 @@ The lower-level API is:
 - a tree-suppression flag used while recovering.
 
 The parser is initialized with the root node labeled `Program`. Parsing moves
-through child nodes under this root.
+through child nodes under this root. `Parser` also has a default-recovery-choice
+field, but the current recovery routine does not use it.
 
 ## Symbol-table input
 
@@ -194,8 +195,9 @@ LINE | COLUMN | TOKEN TYPE | LEXEME | STATE TRANSITIONS
 
 The reader:
 
-- skips headers, divider lines, blank lines, and wrapped continuation rows;
+- skips headers, divider lines, blank lines, and stray non-token rows;
 - parses line, column, token type, lexeme, and transition text;
+- stitches wrapped lexeme continuation rows onto the preceding token;
 - ignores `LINE_COMMENT`, `BLOCK_COMMENT`, and `NOISE_WORD` entries;
 - comments remain in lexer output only, and noise words are discarded before
   grammar productions receive tokens;
@@ -233,12 +235,13 @@ The top-level shape is:
 
 ```ebnf
 Program = { Statement } ;
-Statement = ";" | BlockStatement | ( SimpleStatement, ";" ) ;
+Statement = BlockStatement | ( SimpleStatement, ";" ) ;
 ```
 
 This is a simplified summary of dispatch, not the complete grammar: typed
 declarations have their own semicolon handling, and `ensure` declarations are
-self-delimited by their `else` block.
+self-delimited by their `else` block. A standalone semicolon is not accepted as
+an empty statement; it produces a syntax error and is consumed during recovery.
 
 Block statements are self-delimited and include:
 
@@ -288,8 +291,8 @@ analyzer requires an initializer for every other declaration.
 
 At the start of a statement, the parser:
 
-1. Consumes an empty semicolon as an empty statement.
-2. Dispatches a type start to declarations or ensure statements.
+1. Dispatches a type start to declarations or ensure statements.
+2. Dispatches an identifier to an identifier-led statement or ensure statement.
 3. Dispatches block keywords with `IF`, `LOOP`, `FOR`, `MATCH`, `STATE`,
    `REACT`, or `FN`.
 4. Otherwise parses a simple statement.
@@ -341,7 +344,8 @@ Pipeline expressions accept an identifier or the `print` keyword after `|>`,
 require a parenthesized argument list, and add `FunctionCall` nodes.
 Both the semantic analyzer and interpreter resolve `print` as a pipeline stage;
 the piped value is inserted as the first argument. `print` accepts one value
-followed by newline, or a value plus an explicit end/separator string.
+followed by newline, or a value plus an optional suffix expression, which the
+interpreter converts to text.
 
 ## Control-flow productions
 
@@ -385,26 +389,20 @@ fields parsed from the symbol table.
 ## Panic-mode recovery
 
 When a required token or production fails, the parser may call
-`panicRecovery()`. It suppresses parse-tree additions during recovery and
-offers:
-
-- **Continue**: skip tokens until a caller-provided synchronization token;
-- **Skip statement**: skip to a semicolon or block delimiter;
-- **Abort**: stop parsing.
-
-Uppercase choices become the default for the remainder of the current parse;
-lowercase choices apply once.
+`panicRecovery()`. It suppresses parse-tree additions and skips tokens until a
+caller-provided synchronization token. The current implementation does not
+prompt for a recovery choice or offer an abort action.
 
 The top-level recovery synchronization set is `SEMICOLON`, `RBRACE`, and
 `EOF`. For declarations and statement termination, the parser uses production-
 specific synchronization sets. The top-level loop advances past a stray
 semicolon or right brace if recovery stops on one, preventing a recovery loop.
 
-Recovery prompts interactively unless `nonInteractive` is enabled (as in
-`--check` mode), where it synchronizes automatically using the continue
-behavior. When a parse-output stream is open, recovery progress is also written
-there. Recovery is intentionally limited: it cannot prove that skipped source
-text would have formed valid Fidelis syntax.
+In non-interactive mode (as in `--check`), recovery silently synchronizes.
+Otherwise it reports the recovery and skipped tokens to stderr, and writes
+recovery progress to the parse-output stream when one is open. Recovery is
+intentionally limited: it cannot prove that skipped source text would have
+formed valid Fidelis syntax.
 
 ## Parse-tree output
 
@@ -422,10 +420,13 @@ was not transferred to the caller through `outRoot`.
 ## Current implementation notes
 
 - The parser requires semicolons for ordinary simple statements.
+- Standalone empty statements (`;`) are not accepted.
 - The parser accepts comments in the symbol table but skips them.
 - The symbol-table reader skips `NOISE_WORD` along with comments. The
   noise-word helpers in `syntax.c` therefore do not receive those tokens in
   normal parsing.
+- Recovery automatically skips to synchronization tokens; it does not prompt
+  for Continue, Skip statement, or Abort choices.
 - Match case patterns include identifiers and literals; array and signed pattern
   handling follows `parseMatchStmt()` in `syntax.c`.
 - `match` accepts an identifier or a parenthesized expression as its subject.

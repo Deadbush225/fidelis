@@ -121,15 +121,17 @@ symbol:
 | `readInt` | `() -> int?` | No arguments |
 | `length` | `(any) -> int` | Requires a non-nullable string or array |
 | `replace` | `(string, string, string) -> string` | Arguments must be strings |
-| `print` | `(value[, end]) -> void` | One or two arguments; the value must be printable |
+| `print` | `(value[, suffix]) -> void` | One or two arguments; the first value cannot be `void` |
 
 Built-in symbols are available for lookup but omitted from the printed
 user-symbol table.
 
 `print` is handled specially rather than registered as a normal function symbol,
 so it can accept an optional second argument that acts as the output suffix.
-It is also accepted as a pipeline stage: the piped value becomes the first
-argument.
+The suffix is converted to text by the interpreter; semantic analysis does not
+check its type. In a direct `print(...)` statement, semantic analysis currently
+checks only the first expression. `print` is also accepted as a pipeline stage:
+the piped value becomes the first argument.
 
 ## Analysis behavior
 
@@ -149,7 +151,8 @@ analysis routine. Expression analysis returns a `SemType` and checks:
 The analyzer also checks `ensure` expressions and their `else` blocks. An
 `else` block must exit the current path using `transition`, `return`, or
 `quit`. Warnings are emitted for redundant or nullable `ensure` usage and
-match cases after a wildcard.
+match cases after a wildcard. An unbounded `loop` also warns if its body
+contains no `transition`, `return`, or `quit`.
 
 Diagnostics include severity, source path, line and column, and a source
 snippet when the location is available. Errors and warnings are sent to

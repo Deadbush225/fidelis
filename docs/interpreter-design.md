@@ -24,7 +24,9 @@ last reference frees its elements and storage.
 The runtime's default-value helper maps nullable types to null, primitive types
 to their zero/empty values, and arrays to element defaults. Semantic analysis
 normally allows a source declaration without an initializer only for a
-fixed-size array; those arrays are filled to their declared size.
+fixed-size array. A non-nullable fixed-size array is allocated at its declared
+size and filled with element defaults; a nullable fixed-size array defaults to
+null.
 
 ### Environments
 
@@ -114,7 +116,8 @@ Built-in runtime functions include:
 - `length()` for string or array length;
 - `replace()` for string replacement.
 - `print()` for output: one argument prints with a trailing newline; a second
-  argument is printed as the suffix with no trailing newline.
+  argument is converted to text and printed as the suffix with no trailing
+  newline.
 
 Pipelines evaluate their left side once, then pass the current value as the
 first argument to each function-call stage.
